@@ -1,52 +1,76 @@
+<p align="center"><img src="assets/d-mapper-icon.png" alt="D-MAPPER icon" width="88"></p>
+
 # D-MAPPER
 
 **Bidirectional Data Mapping**
 
-D-MAPPER is a standalone, client-side HTML utility for mapping values in both directions using:
+D-MAPPER is a standalone, client-side HTML utility for reversible value mapping. It is designed for cases where real values need to be replaced by aliases or sanitized values and restored later.
+
+## Features
 
 - independently managed **Default Rules**;
-- one selectable **Rule Set** at a time;
+- multiple named **Rule Sets**, with one selected at a time;
+- **Real → Sanitized** and **Sanitized → Real** processing;
 - per-rule enable/disable, regex, and case-sensitive matching;
-- a global All Rules toggle;
+- a global **All Rules** toggle;
 - JSON import/export for Default Rules and selected rule sets;
-- side-by-side INPUT and OUTPUT panes; and
-- collapsible Rules & Controls.
+- side-by-side **INPUT** and **OUTPUT** panes;
+- collapsible **Rules & Controls**; and
+- browser-local state using `localStorage`.
 
-All processing and saved state stay in the browser. The app has no server-side runtime requirement.
+No server-side runtime or build step is required.
 
 ## Demo
 
 ![D-MAPPER demo](assets/d-mapper-demo.gif)
 
-The demo shows the core workflow: define mappings, convert **Real → Sanitized**, reverse them with **Sanitized → Real**, and temporarily disable all rules for passthrough. The example values are the built-in sample mappings.
+The demo shows the basic workflow: define mappings, convert **Real → Sanitized**, reverse them with **Sanitized → Real**, and temporarily disable all rules for passthrough.
 
-## GitHub Pages
+## Try it locally
 
-The repository root contains `index.html`, which is the GitHub Pages entry point. Keep this filename **unversioned** so the public Pages URL remains stable across releases.
+Open `index.html` directly in a modern browser.
 
-Recommended release convention:
+## Publish with GitHub Pages
 
-- Git tag: `v1.3.0`
-- GitHub release title: `D-MAPPER v1.3.0`
-- Pages entry point: `index.html`
-- Optional downloadable release asset: `d-mapper-1.3.0.html`
+This repository is already arranged for GitHub Pages. The site entry point is the unversioned `index.html` in the repository root.
 
-To publish from the repository root, enable GitHub Pages for the repository and select the main branch/root as the Pages source (or use your preferred Pages deployment workflow).
+Repository: `https://github.com/svetterIO/D-Mapper`
+
+For deployment:
+
+1. Push these files to the repository's `main` branch.
+2. In GitHub, open **Settings → Pages**.
+3. Under **Build and deployment**, choose **Deploy from a branch**.
+4. Select branch **main** and folder **/(root)**.
+5. Click **Save**.
+
+The project Pages URL is expected to be:
+
+`https://svetterIO.github.io/D-Mapper/`
+
+See [`docs/PUBLISHING.md`](docs/PUBLISHING.md) for the complete publishing and release procedure.
 
 ## Versioning
 
-D-MAPPER uses Semantic Versioning: `MAJOR.MINOR.PATCH`. The application version is declared in `index.html` and shown in the UI. Release tags are the authoritative release identifiers.
+D-MAPPER uses Semantic Versioning: `MAJOR.MINOR.PATCH`.
 
-## Local use
+Current release: **v1.3.1**
 
-Open `index.html` directly in a modern browser. No build step or dependencies are required.
+Recommended release convention:
+
+- Git tag: `v1.3.1`
+- GitHub Release title: `D-MAPPER v1.3.1`
+- GitHub Pages entry point: `index.html`
+- Optional version-pinned release asset: `d-mapper-1.3.1.html`
+
+The Pages filename should stay `index.html`; the application version is stored inside the application and in the Git tag/release metadata.
 
 ## Privacy
 
-D-MAPPER performs mapping locally in the browser. Rule data and UI state are stored with browser `localStorage`; imported JSON is read locally by browser APIs.
+D-MAPPER performs mapping locally in the browser. Rule data and UI state are stored in browser `localStorage`, and imported JSON files are read using browser APIs. There is no server-side processing in D-MAPPER itself.
+
+Do not commit real confidential mapping data to this repository. GitHub Pages content is intended to be published as a website.
 
 ## License
 
 D-MAPPER is released under the **MIT License**. See [`LICENSE`](LICENSE).
-
-The MIT License permits commercial use, modification, distribution, and private use, provided the copyright and license notice are retained.

@@ -6,6 +6,13 @@ D-MAPPER follows **Semantic Versioning** (`MAJOR.MINOR.PATCH`).
 - **MINOR**: backward-compatible features or significant user-facing enhancements.
 - **PATCH**: backward-compatible fixes and maintenance changes.
 
+## 1.3.1
+- Added the D-MAPPER icon to the application header.
+- Added browser-tab favicon assets (`favicon.ico`, 32 px and 64 px PNG variants).
+- Added an Apple touch icon for pinned/mobile shortcuts.
+- Added the project icon to the GitHub README.
+- Kept application behavior and persisted-data formats unchanged.
+
 ## 1.3.0
 - Renamed the application from **X-Mapper** to **D-MAPPER**.
 - Set the product subtitle to **Bidirectional Data Mapping**.
