@@ -13,6 +13,7 @@ D-MAPPER is a standalone, client-side HTML utility for reversible value mapping.
 - **Real → Sanitized** and **Sanitized → Real** processing;
 - per-rule enable/disable, regex, and case-sensitive matching;
 - a global **All Rules** toggle;
+- three-level **Privacy** mode for screen sharing, masking rule-set names and optionally left-side Real Value entries;
 - JSON import/export for Default Rules and selected rule sets;
 - side-by-side **INPUT** and **OUTPUT** panes;
 - collapsible **Rules & Controls**; and
@@ -48,26 +49,33 @@ The project Pages URL is expected to be:
 
 `https://svetterIO.github.io/D-Mapper/`
 
-See [`docs/PUBLISHING.md`](docs/PUBLISHING.md) for the complete publishing and release procedure.
 
 ## Versioning
 
 D-MAPPER uses Semantic Versioning: `MAJOR.MINOR.PATCH`.
 
-Current release: **v1.3.1**
+Current release: **v1.4.0**
 
 Recommended release convention:
 
-- Git tag: `v1.3.1`
-- GitHub Release title: `D-MAPPER v1.3.1`
+- Git tag: `v1.4.0`
+- GitHub Release title: `D-MAPPER v1.4.0`
 - GitHub Pages entry point: `index.html`
-- Optional version-pinned release asset: `d-mapper-1.3.1.html`
+- Optional version-pinned release asset: `d-mapper-1.4.0.html`
 
 The Pages filename should stay `index.html`; the application version is stored inside the application and in the Git tag/release metadata.
 
 ## Privacy
 
 D-MAPPER performs mapping locally in the browser. Rule data and UI state are stored in browser `localStorage`, and imported JSON files are read using browser APIs. There is no server-side processing in D-MAPPER itself.
+
+For presentations or screen sharing, the **Privacy** control cycles through three modes:
+
+- **OFF**: show rule-set names and mapping values normally.
+- **P1**: mask visible rule-set names as `********`.
+- **P2**: mask rule-set names and left-side **Real Value** entries as `********`.
+
+Privacy mode only changes what is displayed. The original rule-set names and mapping values remain unchanged in local storage and exported JSON content.
 
 Do not commit real confidential mapping data to this repository. GitHub Pages content is intended to be published as a website.
 

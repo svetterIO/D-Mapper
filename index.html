@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>D-MAPPER v1.3.1 | Bidirectional Data Mapping</title>
 <meta name="application-name" content="D-MAPPER">
-<meta name="application-version" content="1.3.1">
+<meta name="application-version" content="1.4.0">
 <meta name="description" content="D-MAPPER is a local, browser-based tool for bidirectional data mapping using configurable default rules and selectable rule sets.">
 <meta name="theme-color" content="#0d1117">
 <meta name="color-scheme" content="dark">
@@ -280,8 +280,79 @@ label{
     background:var(--green);
 }
 
-.global-toggle .toggle-state{ color:var(--green); }
-body.rules-disabled .global-toggle .toggle-state{ color:var(--danger); }
+.global-toggle .toggle-state{ color:var(--muted); }
+#rulesToggleState{ color:var(--green); }
+body.rules-disabled #rulesToggleState{ color:var(--danger); }
+body[data-privacy-mode="1"] #privacyModeState,
+body[data-privacy-mode="2"] #privacyModeState{ color:var(--green); }
+
+.privacy-mode-toggle{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    min-height:34px;
+    padding:5px 10px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    background:#151a20;
+    color:var(--text);
+    font-family:inherit;
+    font-size:12px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.privacy-track{
+    width:52px;
+    height:18px;
+    position:relative;
+    border-radius:999px;
+    background:#343b45;
+    border:1px solid #46505c;
+    transition:.2s;
+}
+
+.privacy-track::before,
+.privacy-track::after{
+    content:"";
+    position:absolute;
+    top:7px;
+    width:2px;
+    height:2px;
+    border-radius:50%;
+    background:#7d8792;
+}
+
+.privacy-track::before{ left:24px; }
+.privacy-track::after{ left:40px; }
+
+.privacy-knob{
+    position:absolute;
+    width:12px;
+    height:12px;
+    left:2px;
+    top:2px;
+    border-radius:50%;
+    background:#9aa4af;
+    transition:.2s;
+}
+
+body[data-privacy-mode="1"] .privacy-track,
+body[data-privacy-mode="2"] .privacy-track{
+    background:rgba(0,255,136,.16);
+    border-color:var(--green);
+    box-shadow:0 0 8px rgba(0,255,136,.12);
+}
+
+body[data-privacy-mode="1"] .privacy-knob{
+    transform:translateX(17px);
+    background:var(--green);
+}
+
+body[data-privacy-mode="2"] .privacy-knob{
+    transform:translateX(34px);
+    background:var(--green);
+}
 
 .rule-set-strip{
     display:flex;
@@ -482,7 +553,7 @@ select:focus{
         <div class="brand-row">
             <img class="app-icon" src="assets/d-mapper-icon.png" alt="" width="38" height="38">
             <div class="logo">D-MAPPER</div>
-            <div class="version-badge" id="appVersionBadge">v1.3.1</div>
+            <div class="version-badge" id="appVersionBadge">v1.4.0</div>
         </div>
         <div class="subtitle">Bidirectional Data Mapping</div>
         <div class="subtitle" style="margin-top:3px; opacity:.78;">100% Local Browser Processing</div>
@@ -512,6 +583,19 @@ select:focus{
                 <span>All Rules</span>
                 <span class="toggle-state" id="rulesToggleState">ON</span>
             </label>
+
+            <button
+                id="privacyModeToggle"
+                class="privacy-mode-toggle"
+                type="button"
+                onclick="cyclePrivacyMode()"
+                title="Privacy Off: show everything. Privacy 1: mask rule-set names. Privacy 2: also mask left-side Real Value entries."
+                aria-label="Cycle privacy mode"
+            >
+                <span class="privacy-track" aria-hidden="true"><span class="privacy-knob"></span></span>
+                <span>Privacy</span>
+                <span class="toggle-state" id="privacyModeState">OFF</span>
+            </button>
 
             <select id="direction" onchange="processText()" title="Mapping direction">
                 <option value="forward">Real → Sanitized</option>
@@ -596,13 +680,15 @@ D-MAPPER release history (Semantic Versioning)
        GitHub Pages, and corrected match-count reporting.
 1.3.1  Added the D-MAPPER app icon to the application header and browser tab,
        including favicon and touch-icon assets.
+1.4.0  Added three-state presentation privacy: mask rule-set names, or mask names
+       plus left-side Real Value entries.
 
 SemVer policy for future releases:
 MAJOR = incompatible/breaking behavior or stored-data changes that cannot migrate.
 MINOR = backward-compatible features or significant user-facing enhancements.
 PATCH = backward-compatible fixes and maintenance changes.
 */
-const APP_VERSION = "1.3.1";
+const APP_VERSION = "1.4.0";
 const STATE_SCHEMA_VERSION = 1;
 const RULE_FILE_FORMAT_VERSION = 1;
 
@@ -612,6 +698,9 @@ const PREVIOUS_STATE_KEYS = ["xmapper_state", "xmapper_state_v3"];
 const LEGACY_RULES_STORAGE_KEY = "xmapper_rules_v2";
 const CONTROLS_COLLAPSED_KEY = "dmapper_controls_collapsed";
 const PREVIOUS_CONTROLS_COLLAPSED_KEYS = ["xmapper_controls_collapsed"];
+const PRIVACY_MODE_KEY = "dmapper_privacy_mode";
+const PREVIOUS_RULE_SET_NAMES_OBFUSCATED_KEY = "dmapper_rule_set_names_obfuscated";
+const PRIVACY_MASK = "********";
 
 const SAMPLE_RULES = [
     { enabled:true, regex:false, caseSensitive:false, left:"Bane&Ox", right:"Company A" },
@@ -721,10 +810,67 @@ function loadState(){
 }
 
 let state = loadState();
+let privacyMode = loadPrivacyMode();
 let dragContext = null;
 
 function saveState(){
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, schemaVersion:STATE_SCHEMA_VERSION }));
+}
+
+function loadPrivacyMode(){
+    const raw = localStorage.getItem(PRIVACY_MODE_KEY);
+    if(raw !== null){
+        const stored = Number(raw);
+        if(stored === 0 || stored === 1 || stored === 2){
+            return stored;
+        }
+    }
+
+    /* Migrate the earlier development Hide Names boolean to Privacy 1. */
+    if(localStorage.getItem(PREVIOUS_RULE_SET_NAMES_OBFUSCATED_KEY) === "true"){
+        return 1;
+    }
+
+    return 0;
+}
+
+function getDisplayRuleSetName(set){
+    return privacyMode >= 1 ? PRIVACY_MASK : (set.name || "Untitled Set");
+}
+
+function getDisplayRuleLeft(rule){
+    return privacyMode === 2 && rule.left ? PRIVACY_MASK : rule.left;
+}
+
+function setPrivacyMode(mode){
+    const nextMode = [0,1,2].includes(Number(mode)) ? Number(mode) : 0;
+    privacyMode = nextMode;
+    localStorage.setItem(PRIVACY_MODE_KEY, String(privacyMode));
+    syncPrivacyModeToggle();
+    renderRuleSets();
+    renderRuleLists();
+    updateControlsCollapseSummary();
+    processText();
+}
+
+function cyclePrivacyMode(){
+    setPrivacyMode((privacyMode + 1) % 3);
+}
+
+function syncPrivacyModeToggle(){
+    const stateLabel = document.getElementById("privacyModeState");
+    const toggle = document.getElementById("privacyModeToggle");
+    const labels = ["OFF", "P1", "P2"];
+    const descriptions = [
+        "Privacy Off: rule-set names and Real Value entries are visible.",
+        "Privacy 1: rule-set names are masked as ********.",
+        "Privacy 2: rule-set names and left-side Real Value entries are masked as ********."
+    ];
+
+    stateLabel.textContent = labels[privacyMode];
+    toggle.setAttribute("aria-label", descriptions[privacyMode] + " Click to change mode.");
+    toggle.title = descriptions[privacyMode] + " Click to change mode.";
+    document.body.dataset.privacyMode = String(privacyMode);
 }
 
 function setControlsCollapsed(collapsed){
@@ -746,7 +892,7 @@ function updateControlsCollapseSummary(){
     const selected = getSelectedSet();
     const summary = document.getElementById("controlsCollapseSummary");
     const total = state.defaultRules.length + selected.rules.length;
-    summary.textContent = `Default + ${selected.name} • ${total} mapping${total === 1 ? "" : "s"}`;
+    summary.textContent = `Default + ${getDisplayRuleSetName(selected)} • ${total} mapping${total === 1 ? "" : "s"}`;
 }
 
 function getSelectedSet(){
@@ -838,7 +984,7 @@ function processText(){
         &nbsp;|&nbsp;
         <span class="badge">Default:</span> ${defaultActive}/${state.defaultRules.length} active
         &nbsp;|&nbsp;
-        <span class="badge">Selected:</span> ${escapeHtml(selected.name)} · ${selectedActive}/${selected.rules.length} active
+        <span class="badge">Selected:</span> ${escapeHtml(getDisplayRuleSetName(selected))} · ${selectedActive}/${selected.rules.length} active
         &nbsp;|&nbsp;
         <span class="badge">Regex:</span> ${regexCount}
         &nbsp;|&nbsp;
@@ -890,8 +1036,9 @@ function renderRuleSets(){
         const button = document.createElement("button");
         button.className = "rule-set-tab" + (set.id === state.selectedSetId ? " active" : "");
         button.type = "button";
-        button.textContent = set.name || "Untitled Set";
-        button.title = `Select ${set.name || "Untitled Set"}`;
+        const displayName = getDisplayRuleSetName(set);
+        button.textContent = displayName;
+        button.title = `Select ${displayName}`;
         button.setAttribute("role", "tab");
         button.setAttribute("aria-selected", set.id === state.selectedSetId ? "true" : "false");
         button.onclick = () => selectRuleSet(set.id);
@@ -900,7 +1047,11 @@ function renderRuleSets(){
 
     const selected = getSelectedSet();
     const nameInput = document.getElementById("selectedSetName");
-    nameInput.value = selected.name;
+    nameInput.value = getDisplayRuleSetName(selected);
+    nameInput.readOnly = privacyMode >= 1;
+    nameInput.title = privacyMode >= 1
+        ? "Rule set name hidden while Privacy mode is enabled"
+        : "Rename selected rule set";
 
     document.getElementById("deleteSetButton").disabled = state.ruleSets.length <= 1;
 }
@@ -934,8 +1085,11 @@ function addRuleSet(){
     });
     state.selectedSetId = id;
     renderWorkspace();
-    document.getElementById("selectedSetName").focus();
-    document.getElementById("selectedSetName").select();
+
+    if(privacyMode === 0){
+        document.getElementById("selectedSetName").focus();
+        document.getElementById("selectedSetName").select();
+    }
 }
 
 function deleteSelectedRuleSet(){
@@ -944,7 +1098,7 @@ function deleteSelectedRuleSet(){
     }
 
     const selected = getSelectedSet();
-    if(!confirm(`Delete rule set "${selected.name}"? This cannot be undone.`)){
+    if(!confirm(`Delete rule set "${getDisplayRuleSetName(selected)}"? This cannot be undone.`)){
         return;
     }
 
@@ -956,6 +1110,11 @@ function deleteSelectedRuleSet(){
 }
 
 function renameSelectedRuleSet(value, finalize = false){
+    if(privacyMode >= 1){
+        renderRuleSets();
+        return;
+    }
+
     const selected = getSelectedSet();
     let nextName = value;
 
@@ -969,7 +1128,7 @@ function renameSelectedRuleSet(value, finalize = false){
 
     const activeTab = document.querySelector(".rule-set-tab.active");
     if(activeTab){
-        activeTab.textContent = nextName.trim() || "Untitled Set";
+        activeTab.textContent = getDisplayRuleSetName(selected);
     }
 
     updateControlsCollapseSummary();
@@ -998,7 +1157,7 @@ function renderRuleList(containerId, rules, scope){
 
             <input class="rule-enabled" type="checkbox" title="Enable this mapping" ${rule.enabled ? "checked" : ""}>
 
-            <input class="rule-left" type="text" placeholder="Real Value" value="${escapeHtml(rule.left)}">
+            <input class="rule-left" type="text" placeholder="Real Value" value="${escapeHtml(getDisplayRuleLeft(rule))}" ${privacyMode === 2 ? "readonly" : ""} title="${privacyMode === 2 ? "Real Value hidden in Privacy 2" : "Real Value"}">
 
             <span class="direction-label">↔</span>
 
@@ -1023,6 +1182,9 @@ function renderRuleList(containerId, rules, scope){
         };
 
         row.querySelector(".rule-left").oninput = event => {
+            if(privacyMode === 2){
+                return;
+            }
             rule.left = event.target.value;
             processText();
         };
@@ -1126,7 +1288,8 @@ function exportDefaultRules(){
 
 function exportSelectedRules(){
     const selected = getSelectedSet();
-    downloadJson(`d-mapper-${safeFilename(selected.name)}.json`, {
+    const downloadName = privacyMode >= 1 ? getDisplayRuleSetName(selected) : selected.name;
+    downloadJson(`d-mapper-${safeFilename(downloadName)}.json`, {
         format:"d-mapper-rule-set",
         formatVersion:RULE_FILE_FORMAT_VERSION,
         appVersion:APP_VERSION,
@@ -1199,6 +1362,7 @@ function escapeHtml(value){
 
 function renderWorkspace(){
     syncGlobalToggle();
+    syncPrivacyModeToggle();
     renderRuleSets();
     renderRuleLists();
     updateControlsCollapseSummary();

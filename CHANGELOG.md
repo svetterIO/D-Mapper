@@ -6,6 +6,14 @@ D-MAPPER follows **Semantic Versioning** (`MAJOR.MINOR.PATCH`).
 - **MINOR**: backward-compatible features or significant user-facing enhancements.
 - **PATCH**: backward-compatible fixes and maintenance changes.
 
+## 1.4.0
+- Added a three-state **Privacy** control for presentations and screen sharing.
+- **Privacy 1** masks visible rule-set names as `********`.
+- **Privacy 2** also masks left-side **Real Value** rule entries as `********`.
+- Uses a fixed mask so original name/value lengths are not exposed on screen.
+- Masks rule-set names across tabs, the selected-name field, statistics, collapsed summaries, confirmations, tooltips, and download filenames.
+- Keeps original rule-set names and mapping values unchanged in local storage and JSON exports.
+
 ## 1.3.1
 - Added the D-MAPPER icon to the application header.
 - Added browser-tab favicon assets (`favicon.ico`, 32 px and 64 px PNG variants).
