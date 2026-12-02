@@ -4,9 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>D-MAPPER v1.4.1 | Bidirectional Data Mapping</title>
+<title>D-MAPPER v1.5.1 | Bidirectional Data Mapping</title>
 <meta name="application-name" content="D-MAPPER">
-<meta name="application-version" content="1.4.1">
+<meta name="application-version" content="1.5.1">
 <meta name="description" content="D-MAPPER is a local, browser-based tool for bidirectional data mapping using configurable default rules and selectable rule sets.">
 <meta name="theme-color" content="#0d1117">
 <meta name="color-scheme" content="dark">
@@ -284,75 +284,24 @@ label{
 .global-toggle .toggle-state{ color:var(--muted); }
 #rulesToggleState{ color:var(--green); }
 body.rules-disabled #rulesToggleState{ color:var(--danger); }
-body[data-privacy-mode="1"] #privacyModeState,
-body[data-privacy-mode="2"] #privacyModeState{ color:var(--green); }
-
-.privacy-mode-toggle{
+.privacy-mode-control{
     display:inline-flex;
     align-items:center;
-    gap:8px;
-    min-height:34px;
-    padding:5px 10px;
-    border:1px solid var(--border);
-    border-radius:9px;
-    background:#151a20;
-    color:var(--text);
-    font-family:inherit;
+    gap:7px;
+    color:var(--muted);
     font-size:12px;
     font-weight:600;
+}
+
+.privacy-mode-control select{
+    min-width:185px;
     cursor:pointer;
 }
 
-.privacy-track{
-    width:52px;
-    height:18px;
-    position:relative;
-    border-radius:999px;
-    background:#343b45;
-    border:1px solid #46505c;
-    transition:.2s;
-}
-
-.privacy-track::before,
-.privacy-track::after{
-    content:"";
-    position:absolute;
-    top:7px;
-    width:2px;
-    height:2px;
-    border-radius:50%;
-    background:#7d8792;
-}
-
-.privacy-track::before{ left:24px; }
-.privacy-track::after{ left:40px; }
-
-.privacy-knob{
-    position:absolute;
-    width:12px;
-    height:12px;
-    left:2px;
-    top:2px;
-    border-radius:50%;
-    background:#9aa4af;
-    transition:.2s;
-}
-
-body[data-privacy-mode="1"] .privacy-track,
-body[data-privacy-mode="2"] .privacy-track{
-    background:rgba(0,255,136,.16);
+body[data-privacy-mode="1"] #privacyModeSelect,
+body[data-privacy-mode="2"] #privacyModeSelect{
     border-color:var(--green);
     box-shadow:0 0 8px rgba(0,255,136,.12);
-}
-
-body[data-privacy-mode="1"] .privacy-knob{
-    transform:translateX(17px);
-    background:var(--green);
-}
-
-body[data-privacy-mode="2"] .privacy-knob{
-    transform:translateX(34px);
-    background:var(--green);
 }
 
 .rule-set-strip{
@@ -677,18 +626,17 @@ input[type=password]{ min-width:100%; }
                 <span class="toggle-state" id="rulesToggleState">ON</span>
             </label>
 
-            <button
-                id="privacyModeToggle"
-                class="privacy-mode-toggle"
-                type="button"
-                onclick="cyclePrivacyMode()"
-                title="Privacy Off: show everything. Privacy 1: mask rule-set names. Privacy 2: also mask left-side Real Value entries."
-                aria-label="Cycle privacy mode"
+            <label
+                class="privacy-mode-control"
+                title="Choose a privacy level directly. P1 masks rule-set names; P2 also masks left-side Real Value entries."
             >
-                <span class="privacy-track" aria-hidden="true"><span class="privacy-knob"></span></span>
                 <span>Privacy</span>
-                <span class="toggle-state" id="privacyModeState">OFF</span>
-            </button>
+                <select id="privacyModeSelect" onchange="setPrivacyMode(this.value)" aria-label="Privacy mode">
+                    <option value="0">P0 · Off</option>
+                    <option value="1">P1 · Hide names</option>
+                    <option value="2">P2 · Hide names + values</option>
+                </select>
+            </label>
 
             <select id="direction" onchange="processText()" title="Mapping direction">
                 <option value="forward">Real → Sanitized</option>
@@ -803,13 +751,14 @@ D-MAPPER release history (Semantic Versioning)
        for destructive rule-set actions.
 1.4.2  Refined Privacy 2 to use the browser's native password-field masking while keeping Real Value fields editable.
 1.5.0  Added full configuration backup download and restore for Default Rules and all rule sets.
+1.5.1  Replaced the cycling Privacy control with direct P0/P1/P2 selection to avoid exposing data when stepping down from P2.
 
 SemVer policy for future releases:
 MAJOR = incompatible/breaking behavior or stored-data changes that cannot migrate.
 MINOR = backward-compatible features or significant user-facing enhancements.
 PATCH = backward-compatible fixes and maintenance changes.
 */
-const APP_VERSION = "1.5.0";
+const APP_VERSION = "1.5.1";
 const STATE_SCHEMA_VERSION = 1;
 const RULE_FILE_FORMAT_VERSION = 1;
 const BACKUP_FILE_FORMAT_VERSION = 1;
@@ -825,8 +774,8 @@ const PREVIOUS_RULE_SET_NAMES_OBFUSCATED_KEY = "dmapper_rule_set_names_obfuscate
 const PRIVACY_MASK = "********";
 
 const SAMPLE_RULES = [
-    { enabled:true, regex:false, caseSensitive:false, left:"Vetter & Finch", right:"Company A" },
-    { enabled:true, regex:false, caseSensitive:false, left:"VetFinch.com", right:"CompanyA.com" },
+    { enabled:true, regex:false, caseSensitive:false, left:"Bane&Ox", right:"Company A" },
+    { enabled:true, regex:false, caseSensitive:false, left:"BaneOx.com", right:"CompanyA.com" },
     { enabled:true, regex:false, caseSensitive:false, left:"10.1.3.0", right:"192.168.42.0" }
 ];
 
@@ -968,23 +917,17 @@ function setPrivacyMode(mode){
     processText();
 }
 
-function cyclePrivacyMode(){
-    setPrivacyMode((privacyMode + 1) % 3);
-}
-
 function syncPrivacyModeToggle(){
-    const stateLabel = document.getElementById("privacyModeState");
-    const toggle = document.getElementById("privacyModeToggle");
-    const labels = ["OFF", "P1", "P2"];
+    const select = document.getElementById("privacyModeSelect");
     const descriptions = [
-        "Privacy Off: rule-set names and Real Value entries are visible.",
-        "Privacy 1: rule-set names are masked as ********.",
-        "Privacy 2: rule-set names and left-side Real Value entries are masked as ********."
+        "Privacy P0: rule-set names and Real Value entries are visible.",
+        "Privacy P1: rule-set names are masked.",
+        "Privacy P2: rule-set names and left-side Real Value entries are masked."
     ];
 
-    stateLabel.textContent = labels[privacyMode];
-    toggle.setAttribute("aria-label", descriptions[privacyMode] + " Click to change mode.");
-    toggle.title = descriptions[privacyMode] + " Click to change mode.";
+    select.value = String(privacyMode);
+    select.setAttribute("aria-label", descriptions[privacyMode]);
+    select.title = descriptions[privacyMode];
     document.body.dataset.privacyMode = String(privacyMode);
 }
 

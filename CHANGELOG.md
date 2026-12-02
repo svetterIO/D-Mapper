@@ -6,6 +6,11 @@ D-MAPPER follows **Semantic Versioning** (`MAJOR.MINOR.PATCH`).
 - **MINOR**: backward-compatible features or significant user-facing enhancements.
 - **PATCH**: backward-compatible fixes and maintenance changes.
 
+## 1.5.1
+- Replaced the cycling **Privacy** button with a direct P0/P1/P2 dropdown.
+- Prevents sensitive names and values from being briefly exposed when moving from P2 back to P1.
+- Keeps the existing privacy behavior and persisted privacy-mode setting unchanged.
+
 ## 1.5.0
 - Added **Backup All Rules** to download the complete rules configuration in one JSON file.
 - Added **Restore Backup** to upload and restore a full D-MAPPER backup after validation and an in-app confirmation.

@@ -56,14 +56,14 @@ The project Pages URL is expected to be:
 
 D-MAPPER uses Semantic Versioning: `MAJOR.MINOR.PATCH`.
 
-Current release: **v1.5.0**
+Current release: **v1.5.1**
 
 Recommended release convention:
 
-- Git tag: `v1.5.0`
-- GitHub Release title: `D-MAPPER v1.5.0`
+- Git tag: `v1.5.1`
+- GitHub Release title: `D-MAPPER v1.5.1`
 - GitHub Pages entry point: `index.html`
-- Optional version-pinned release asset: `d-mapper-1.5.0.html`
+- Optional version-pinned release asset: `d-mapper-1.5.1.html`
 
 The Pages filename should stay `index.html`; the application version is stored inside the application and in the Git tag/release metadata.
 
@@ -71,13 +71,13 @@ The Pages filename should stay `index.html`; the application version is stored i
 
 D-MAPPER performs mapping locally in the browser. Rule data and UI state are stored in browser `localStorage`, and imported JSON files are read using browser APIs. There is no server-side processing in D-MAPPER itself.
 
-For presentations or screen sharing, the **Privacy** control cycles through three modes:
+For presentations or screen sharing, the **Privacy** dropdown lets you select one of three modes directly:
 
 - **OFF**: show rule-set names and mapping values normally.
 - **P1**: mask visible rule-set names; the editable rule-set name field uses the browser's native password mode.
 - **P2**: keep rule-set names masked and also switch left-side **Real Value** entries to native browser password fields.
 
-Privacy mode only changes what is displayed. In P1/P2, the selected rule-set name remains editable through a native password field. In P2, Real Value fields use the same native browser password behavior. The exact masking glyph and any temporary reveal behavior therefore depend on the browser and operating system. The original rule-set names and mapping values remain unchanged in local storage and exported JSON content.
+Direct selection avoids passing through P0 when moving from P2 to P1, so sensitive values are never briefly exposed just to change privacy level. Privacy mode only changes what is displayed. In P1/P2, the selected rule-set name remains editable through a native password field. In P2, Real Value fields use the same native browser password behavior. The exact masking glyph and any temporary reveal behavior therefore depend on the browser and operating system. The original rule-set names and mapping values remain unchanged in local storage and exported JSON content.
 
 **Backup All Rules** always exports the original, unmasked rule-set names and mapping values. **Restore Backup** validates that full-backup format and, after an in-app confirmation, replaces Default Rules, all rule sets, the selected rule set, and the global All Rules state. Treat backup files as sensitive data.
 
