@@ -55,14 +55,14 @@ The project Pages URL is expected to be:
 
 D-MAPPER uses Semantic Versioning: `MAJOR.MINOR.PATCH`.
 
-Current release: **v1.4.1**
+Current release: **v1.4.2**
 
 Recommended release convention:
 
-- Git tag: `v1.4.1`
-- GitHub Release title: `D-MAPPER v1.4.1`
+- Git tag: `v1.4.2`
+- GitHub Release title: `D-MAPPER v1.4.2`
 - GitHub Pages entry point: `index.html`
-- Optional version-pinned release asset: `d-mapper-1.4.1.html`
+- Optional version-pinned release asset: `d-mapper-1.4.2.html`
 
 The Pages filename should stay `index.html`; the application version is stored inside the application and in the Git tag/release metadata.
 
@@ -73,10 +73,10 @@ D-MAPPER performs mapping locally in the browser. Rule data and UI state are sto
 For presentations or screen sharing, the **Privacy** control cycles through three modes:
 
 - **OFF**: show rule-set names and mapping values normally.
-- **P1**: mask visible rule-set names as `********`.
-- **P2**: mask rule-set names and left-side **Real Value** entries as `********`.
+- **P1**: mask visible rule-set names; the editable rule-set name field uses the browser's native password mode.
+- **P2**: keep rule-set names masked and also switch left-side **Real Value** entries to native browser password fields.
 
-Privacy mode only changes what is displayed. The original rule-set names and mapping values remain unchanged in local storage and exported JSON content.
+Privacy mode only changes what is displayed. In P1/P2, the selected rule-set name remains editable through a native password field. In P2, Real Value fields use the same native browser password behavior. The exact masking glyph and any temporary reveal behavior therefore depend on the browser and operating system. The original rule-set names and mapping values remain unchanged in local storage and exported JSON content.
 
 Do not commit real confidential mapping data to this repository. GitHub Pages content is intended to be published as a website.
 

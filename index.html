@@ -213,7 +213,8 @@ button:disabled{
 }
 
 select,
-input[type=text]{
+input[type=text],
+input[type=password]{
     background:#21262d;
     color:#fff;
     border:1px solid var(--border);
@@ -468,7 +469,19 @@ body[data-privacy-mode="2"] .privacy-knob{
 
 .rule:hover{ border-color:#3f4852; }
 .rule.dragging{ opacity:.5; }
-.rule input[type=text]{ flex:1; min-width:160px; }
+.rule input[type=text],
+input[type=password]{ flex:1; min-width:160px; }
+
+.rule-left-wrap{
+    position:relative;
+    flex:1;
+    min-width:160px;
+}
+
+.rule-left-wrap .rule-left{
+    width:100%;
+    min-width:0;
+}
 
 .drag{
     cursor:grab;
@@ -606,7 +619,9 @@ select:focus{
 
 @media(max-width:1200px){
     .rule{ flex-wrap:wrap; }
-    .rule input[type=text]{ min-width:260px; }
+    .rule input[type=text],
+input[type=password]{ min-width:260px; }
+    .rule-left-wrap{ min-width:260px; }
 }
 
 @media(max-width:700px){
@@ -616,7 +631,9 @@ select:focus{
     .subtitle{ font-size:9px; }
     .toolbar-spacer{ display:none; }
     .set-name-wrap input{ min-width:150px; width:100%; }
-    .rule input[type=text]{ min-width:100%; }
+    .rule input[type=text],
+input[type=password]{ min-width:100%; }
+    .rule-left-wrap{ min-width:100%; }
     .editor{ gap:10px; }
     textarea{ min-height:420px; padding:10px; font-size:12px; }
 }
@@ -775,13 +792,14 @@ D-MAPPER release history (Semantic Versioning)
        optionally left-side Real Value entries during screen sharing.
 1.4.1  Added bulk rule-set deletion and themed in-page confirmation dialogs
        for destructive rule-set actions.
+1.4.2  Refined Privacy 2 to use the browser's native password-field masking while keeping Real Value fields editable.
 
 SemVer policy for future releases:
 MAJOR = incompatible/breaking behavior or stored-data changes that cannot migrate.
 MINOR = backward-compatible features or significant user-facing enhancements.
 PATCH = backward-compatible fixes and maintenance changes.
 */
-const APP_VERSION = "1.4.1";
+const APP_VERSION = "1.4.2";
 const STATE_SCHEMA_VERSION = 1;
 const RULE_FILE_FORMAT_VERSION = 1;
 
@@ -926,10 +944,6 @@ function loadPrivacyMode(){
 
 function getDisplayRuleSetName(set){
     return privacyMode >= 1 ? PRIVACY_MASK : (set.name || "Untitled Set");
-}
-
-function getDisplayRuleLeft(rule){
-    return privacyMode === 2 && rule.left ? PRIVACY_MASK : rule.left;
 }
 
 function setPrivacyMode(mode){
@@ -1192,14 +1206,15 @@ function renderRuleSets(){
 
     const selected = getSelectedSet();
     const nameInput = document.getElementById("selectedSetName");
-    nameInput.value = selected ? getDisplayRuleSetName(selected) : "";
+    nameInput.type = privacyMode >= 1 ? "password" : "text";
+    nameInput.value = selected ? selected.name : "";
     nameInput.placeholder = selected ? "Rule Set name" : "No rule set selected";
     nameInput.disabled = !selected;
-    nameInput.readOnly = !selected || privacyMode >= 1;
+    nameInput.readOnly = !selected;
     nameInput.title = !selected
         ? "Create a rule set to enable selected-rule controls"
         : privacyMode >= 1
-            ? "Rule set name hidden while Privacy mode is enabled"
+            ? "Rule set name hidden using the browser's native password-field masking"
             : "Rename selected rule set";
 
     document.getElementById("deleteSetButton").disabled = !selected;
@@ -1239,10 +1254,8 @@ function addRuleSet(){
     state.selectedSetId = id;
     renderWorkspace();
 
-    if(privacyMode === 0){
-        document.getElementById("selectedSetName").focus();
-        document.getElementById("selectedSetName").select();
-    }
+    document.getElementById("selectedSetName").focus();
+    document.getElementById("selectedSetName").select();
 }
 
 function deleteSelectedRuleSet(){
@@ -1289,11 +1302,6 @@ function deleteAllRuleSets(){
 }
 
 function renameSelectedRuleSet(value, finalize = false){
-    if(privacyMode >= 1){
-        renderRuleSets();
-        return;
-    }
-
     const selected = getSelectedSet();
     if(!selected){
         return;
@@ -1339,7 +1347,9 @@ function renderRuleList(containerId, rules, scope){
 
             <input class="rule-enabled" type="checkbox" title="Enable this mapping" ${rule.enabled ? "checked" : ""}>
 
-            <input class="rule-left" type="text" placeholder="Real Value" value="${escapeHtml(getDisplayRuleLeft(rule))}" ${privacyMode === 2 ? "readonly" : ""} title="${privacyMode === 2 ? "Real Value hidden in Privacy 2" : "Real Value"}">
+            <span class="rule-left-wrap">
+                <input class="rule-left" type="${privacyMode === 2 ? "password" : "text"}" placeholder="Real Value" value="${escapeHtml(rule.left)}" title="${privacyMode === 2 ? "Real Value hidden using the browser's native password-field masking" : "Real Value"}" autocomplete="off" spellcheck="false">
+            </span>
 
             <span class="direction-label">↔</span>
 
@@ -1363,10 +1373,9 @@ function renderRuleList(containerId, rules, scope){
             processText();
         };
 
-        row.querySelector(".rule-left").oninput = event => {
-            if(privacyMode === 2){
-                return;
-            }
+        const leftInput = row.querySelector(".rule-left");
+
+        leftInput.oninput = event => {
             rule.left = event.target.value;
             processText();
         };

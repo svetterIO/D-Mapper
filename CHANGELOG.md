@@ -6,6 +6,13 @@ D-MAPPER follows **Semantic Versioning** (`MAJOR.MINOR.PATCH`).
 - **MINOR**: backward-compatible features or significant user-facing enhancements.
 - **PATCH**: backward-compatible fixes and maintenance changes.
 
+## 1.4.2
+- Fixed privacy-mode fields so sensitive values remain fully editable while masked.
+- Switched the selected rule-set name field in Privacy 1 and Privacy 2 to the browser's native password-field masking.
+- Switched Privacy 2 Real Value inputs to the same native password-field behavior.
+- Removed custom masking behavior; masking glyphs and temporary reveal behavior now follow the browser and operating system.
+- Privacy mode does not alter the underlying rule-set names or mapping values.
+
 ## 1.4.1
 - Added **Delete All Rule Sets** to remove all selectable rule sets while keeping Default Rules intact.
 - Replaced native browser confirmation for **Delete Rule Set** with an in-page D-MAPPER confirmation dialog.
