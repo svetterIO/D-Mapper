@@ -6,6 +6,14 @@ D-MAPPER follows **Semantic Versioning** (`MAJOR.MINOR.PATCH`).
 - **MINOR**: backward-compatible features or significant user-facing enhancements.
 - **PATCH**: backward-compatible fixes and maintenance changes.
 
+## 1.5.0
+- Added **Backup All Rules** to download the complete rules configuration in one JSON file.
+- Added **Restore Backup** to upload and restore a full D-MAPPER backup after validation and an in-app confirmation.
+- Backups include Default Rules, every named rule set, the currently selected rule set ID, and the global All Rules state.
+- Restoring a backup replaces the current rules configuration while leaving editor INPUT/OUTPUT text untouched.
+- Backup files contain the original unmasked names and mapping values even when Privacy mode is active.
+- Added a timestamp to backup filenames to make multiple snapshots easy to keep.
+
 ## 1.4.2
 - Fixed privacy-mode fields so sensitive values remain fully editable while masked.
 - Switched the selected rule-set name field in Privacy 1 and Privacy 2 to the browser's native password-field masking.

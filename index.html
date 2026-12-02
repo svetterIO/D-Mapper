@@ -697,6 +697,14 @@ input[type=password]{ min-width:100%; }
 
             <button onclick="toggleRegexAll(true)">Regex ALL ON</button>
             <button onclick="toggleRegexAll(false)">Regex ALL OFF</button>
+            <button
+                onclick="exportAllRulesBackup()"
+                title="Download a complete backup containing Default Rules, all rule sets, original rule-set names, and original mapping values"
+            >Backup All Rules</button>
+            <button
+                onclick="document.getElementById('backupImportFile').click()"
+                title="Restore a complete D-MAPPER backup. This replaces Default Rules, all rule sets, the selected rule set, and the All Rules state."
+            >Restore Backup</button>
 
             <span class="toolbar-spacer"></span>
 
@@ -744,6 +752,7 @@ input[type=password]{ min-width:100%; }
             <div class="rules" id="selectedRuleList"></div>
         </div>
 
+        <input id="backupImportFile" type="file" accept=".json,application/json" hidden onchange="restoreAllRulesBackup(event)">
         <input id="defaultImportFile" type="file" accept=".json,application/json" hidden onchange="importRulesFile(event,'default')">
         <input id="selectedImportFile" type="file" accept=".json,application/json" hidden onchange="importRulesFile(event,'selected')">
         </div>
@@ -793,15 +802,17 @@ D-MAPPER release history (Semantic Versioning)
 1.4.1  Added bulk rule-set deletion and themed in-page confirmation dialogs
        for destructive rule-set actions.
 1.4.2  Refined Privacy 2 to use the browser's native password-field masking while keeping Real Value fields editable.
+1.5.0  Added full configuration backup download and restore for Default Rules and all rule sets.
 
 SemVer policy for future releases:
 MAJOR = incompatible/breaking behavior or stored-data changes that cannot migrate.
 MINOR = backward-compatible features or significant user-facing enhancements.
 PATCH = backward-compatible fixes and maintenance changes.
 */
-const APP_VERSION = "1.4.2";
+const APP_VERSION = "1.5.0";
 const STATE_SCHEMA_VERSION = 1;
 const RULE_FILE_FORMAT_VERSION = 1;
+const BACKUP_FILE_FORMAT_VERSION = 1;
 
 /* Keep app release version separate from persisted-data schema identifiers. */
 const STORAGE_KEY = "dmapper_state";
@@ -1466,6 +1477,101 @@ function downloadJson(filename, payload){
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+function exportAllRulesBackup(){
+    const timestamp = new Date()
+        .toISOString()
+        .replace(/\.\d{3}Z$/, "Z")
+        .replace(/:/g, "-");
+
+    downloadJson(`d-mapper-backup-${timestamp}.json`, {
+        format:"d-mapper-backup",
+        formatVersion:BACKUP_FILE_FORMAT_VERSION,
+        appVersion:APP_VERSION,
+        createdAt:new Date().toISOString(),
+        rulesEnabled:state.rulesEnabled,
+        defaultRules:state.defaultRules,
+        ruleSets:state.ruleSets,
+        selectedSetId:state.selectedSetId
+    });
+}
+
+function extractBackupState(data){
+    if(!data || typeof data !== "object" || Array.isArray(data)){
+        throw new Error("Backup JSON must be an object");
+    }
+
+    if(data.format !== "d-mapper-backup"){
+        throw new Error("This is not a D-MAPPER full backup file");
+    }
+
+    if(data.formatVersion !== BACKUP_FILE_FORMAT_VERSION){
+        throw new Error(`Unsupported backup format version: ${data.formatVersion ?? "missing"}`);
+    }
+
+    if(!Array.isArray(data.defaultRules)){
+        throw new Error("Backup is missing Default Rules");
+    }
+
+    if(!Array.isArray(data.ruleSets)){
+        throw new Error("Backup is missing rule sets");
+    }
+
+    for(const set of data.ruleSets){
+        if(!set || typeof set !== "object" || !Array.isArray(set.rules)){
+            throw new Error("Backup contains an invalid rule set");
+        }
+    }
+
+    return normalizeState({
+        rulesEnabled:data.rulesEnabled,
+        defaultRules:data.defaultRules,
+        ruleSets:data.ruleSets,
+        selectedSetId:data.selectedSetId
+    });
+}
+
+function restoreAllRulesBackup(event){
+    const input = event.target;
+    const file = input.files && input.files[0];
+
+    if(!file){
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = loadEvent => {
+        try{
+            const data = JSON.parse(loadEvent.target.result);
+            const restoredState = extractBackupState(data);
+            const defaultCount = restoredState.defaultRules.length;
+            const setCount = restoredState.ruleSets.length;
+            const mappingCount = restoredState.ruleSets.reduce((sum, set) => sum + set.rules.length, 0);
+
+            openConfirmModal({
+                title:"Restore Full Backup?",
+                message:`This will replace the current configuration with “${file.name}”. It contains ${defaultCount} Default Rule${defaultCount === 1 ? "" : "s"} and ${setCount} rule set${setCount === 1 ? "" : "s"} with ${mappingCount} mapping${mappingCount === 1 ? "" : "s"}. Current rules will be overwritten.`,
+                confirmLabel:"Restore Backup",
+                onConfirm:() => {
+                    state = restoredState;
+                    renderWorkspace();
+                }
+            });
+        }catch(error){
+            alert(`Invalid D-MAPPER backup file: ${error.message}`);
+        }finally{
+            input.value = "";
+        }
+    };
+
+    reader.onerror = () => {
+        alert("Could not read the selected backup file.");
+        input.value = "";
+    };
+
+    reader.readAsText(file);
 }
 
 function exportDefaultRules(){

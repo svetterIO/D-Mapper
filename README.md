@@ -16,6 +16,7 @@ D-MAPPER is a standalone, client-side HTML utility for reversible value mapping.
 - three-level **Privacy** mode for screen sharing, masking rule-set names and optionally left-side Real Value entries;
 - in-app confirmation dialogs for destructive rule-set actions;
 - JSON import/export for Default Rules and selected rule sets;
+- one-click **Backup All Rules** and **Restore Backup** for the complete rules configuration;
 - side-by-side **INPUT** and **OUTPUT** panes;
 - collapsible **Rules & Controls**; and
 - browser-local state using `localStorage`.
@@ -55,14 +56,14 @@ The project Pages URL is expected to be:
 
 D-MAPPER uses Semantic Versioning: `MAJOR.MINOR.PATCH`.
 
-Current release: **v1.4.2**
+Current release: **v1.5.0**
 
 Recommended release convention:
 
-- Git tag: `v1.4.2`
-- GitHub Release title: `D-MAPPER v1.4.2`
+- Git tag: `v1.5.0`
+- GitHub Release title: `D-MAPPER v1.5.0`
 - GitHub Pages entry point: `index.html`
-- Optional version-pinned release asset: `d-mapper-1.4.2.html`
+- Optional version-pinned release asset: `d-mapper-1.5.0.html`
 
 The Pages filename should stay `index.html`; the application version is stored inside the application and in the Git tag/release metadata.
 
@@ -77,6 +78,8 @@ For presentations or screen sharing, the **Privacy** control cycles through thre
 - **P2**: keep rule-set names masked and also switch left-side **Real Value** entries to native browser password fields.
 
 Privacy mode only changes what is displayed. In P1/P2, the selected rule-set name remains editable through a native password field. In P2, Real Value fields use the same native browser password behavior. The exact masking glyph and any temporary reveal behavior therefore depend on the browser and operating system. The original rule-set names and mapping values remain unchanged in local storage and exported JSON content.
+
+**Backup All Rules** always exports the original, unmasked rule-set names and mapping values. **Restore Backup** validates that full-backup format and, after an in-app confirmation, replaces Default Rules, all rule sets, the selected rule set, and the global All Rules state. Treat backup files as sensitive data.
 
 Do not commit real confidential mapping data to this repository. GitHub Pages content is intended to be published as a website.
 
