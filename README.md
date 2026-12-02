@@ -9,11 +9,12 @@ D-MAPPER is a standalone, client-side HTML utility for reversible value mapping.
 ## Features
 
 - independently managed **Default Rules**;
-- multiple named **Rule Sets**, with one selected at a time;
+- multiple named **Rule Sets**, with one selected at a time, plus single-set and bulk deletion;
 - **Real → Sanitized** and **Sanitized → Real** processing;
 - per-rule enable/disable, regex, and case-sensitive matching;
 - a global **All Rules** toggle;
 - three-level **Privacy** mode for screen sharing, masking rule-set names and optionally left-side Real Value entries;
+- in-app confirmation dialogs for destructive rule-set actions;
 - JSON import/export for Default Rules and selected rule sets;
 - side-by-side **INPUT** and **OUTPUT** panes;
 - collapsible **Rules & Controls**; and
@@ -54,14 +55,14 @@ The project Pages URL is expected to be:
 
 D-MAPPER uses Semantic Versioning: `MAJOR.MINOR.PATCH`.
 
-Current release: **v1.4.0**
+Current release: **v1.4.1**
 
 Recommended release convention:
 
-- Git tag: `v1.4.0`
-- GitHub Release title: `D-MAPPER v1.4.0`
+- Git tag: `v1.4.1`
+- GitHub Release title: `D-MAPPER v1.4.1`
 - GitHub Pages entry point: `index.html`
-- Optional version-pinned release asset: `d-mapper-1.4.0.html`
+- Optional version-pinned release asset: `d-mapper-1.4.1.html`
 
 The Pages filename should stay `index.html`; the application version is stored inside the application and in the Git tag/release metadata.
 

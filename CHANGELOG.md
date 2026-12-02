@@ -6,6 +6,12 @@ D-MAPPER follows **Semantic Versioning** (`MAJOR.MINOR.PATCH`).
 - **MINOR**: backward-compatible features or significant user-facing enhancements.
 - **PATCH**: backward-compatible fixes and maintenance changes.
 
+## 1.4.1
+- Added **Delete All Rule Sets** to remove all selectable rule sets while keeping Default Rules intact.
+- Replaced native browser confirmation for **Delete Rule Set** with an in-page D-MAPPER confirmation dialog.
+- The same styled confirmation dialog is used for bulk rule-set deletion.
+- D-MAPPER can now run with Default Rules only when no selectable rule set exists.
+
 ## 1.4.0
 - Added a three-state **Privacy** control for presentations and screen sharing.
 - **Privacy 1** masks visible rule-set names as `********`.
