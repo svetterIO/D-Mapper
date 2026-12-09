@@ -10,7 +10,7 @@ D-MAPPER is a standalone, client-side HTML utility for reversible value mapping.
 
 - independently managed **Default Rules**
 - multiple named **Rule Sets**, with one selected at a time
-- **Real → Sanitized** and **Sanitized → Real** processing
+- automatic two-way conversion between **REAL** and **SANITIZED** panes
 - per-rule enable/disable, regex, and case-sensitive matching
 - global **All Rules** toggle
 - three-level **Privacy** mode for presentations and screen sharing
@@ -18,7 +18,8 @@ D-MAPPER is a standalone, client-side HTML utility for reversible value mapping.
 - styled in-app confirmation dialogs for destructive actions
 - JSON import/export for Default Rules and individual rule sets
 - **Backup All Rules** and **Restore Backup** for the complete rules configuration
-- side-by-side **INPUT** and **OUTPUT** panes
+- side-by-side editable **REAL** and **SANITIZED** panes
+- optional **History** (off by default) with one undo/redo (↶ / ↷, Ctrl+Z / Ctrl+Y) over changes in both boxes, kept only in the current window
 - collapsible **Rules & Controls**
 - browser-local state using `localStorage`
 - no server-side runtime or build process required
@@ -35,9 +36,9 @@ Open `index.html` in a modern browser or use the hosted D-MAPPER page.
 
 1. Add mappings to **Default Rules** or create a named rule set.
 2. Enter the real value on the left and its sanitized replacement on the right.
-3. Paste text into **INPUT**.
-4. Choose **Real → Sanitized** or **Sanitized → Real**.
-5. Copy the transformed text from **OUTPUT**.
+3. Paste real data into **REAL** (left) to get the sanitized version in **SANITIZED** (right).
+4. Or paste sanitized data into **SANITIZED** (right) to get the real data back in **REAL** (left).
+5. Copy the converted text from the other pane.
 
 Default Rules are always available in addition to the currently selected rule set.
 
@@ -72,7 +73,7 @@ Named rule sets can be created, renamed, selected, imported, exported, or delete
 
 Backups contain the original, unmasked rule-set names and mapping values. Treat backup files as sensitive data.
 
-INPUT and OUTPUT text are not included in backups.
+REAL and SANITIZED text are not included in backups.
 
 ## Local data
 

@@ -6,6 +6,17 @@ D-MAPPER follows **Semantic Versioning** (`MAJOR.MINOR.PATCH`).
 - **MINOR**: backward-compatible features or significant user-facing enhancements.
 - **PATCH**: backward-compatible fixes and maintenance changes.
 
+## 1.6.0
+- Removed the **Real → Sanitized / Sanitized → Real** direction dropdown.
+- The left pane is now **REAL** and the right pane is now **SANITIZED**; both are editable.
+- Pasting or typing real data on the left sanitizes it into the right pane; pasting sanitized data on the right maps it back to real in the left pane.
+- Changing rules, rule sets, or the All Rules toggle re-converts from the pane that was edited last.
+- Regex rules are now skipped when mapping Sanitized → Real (they cannot be reversed); tooltips on the Regex checkbox and the Regex ALL buttons explain this.
+- The pane you type or paste into gets a red outline and a "please check" note if it appears to contain data of the other kind (sanitized values in REAL, or real values in SANITIZED). The text is still converted, so you can verify it yourself.
+- Added copy and line-wrap icons in the top-right corner inside each REAL and SANITIZED box. The wrap icon toggles soft line wrapping for that box (on by default) and the copy icon copies all of its text (replaces the earlier Copy All button above the boxes).
+- Added an optional **History** toggle (off by default) with a single ↶ / ↷ undo/redo button pair for the whole page and Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) shortcuts. Changes to the REAL and SANITIZED boxes share one chronological stack, so undo reverts the latest change in whichever box it was made. Every keystroke or paste is one step. History is kept only in memory of the current window, so each window has its own history and it is lost on close or reload.
+- Added a developer panel that shows the live history stack (entries, current undo position, tracked pane values) with Copy JSON and Console buttons. It only appears when the page is opened with `?dev=1`; `window.dmapperDev.snapshot()` returns the same data. Every stack entry (and the "Start" row) has a **Jump** button that moves the history to that position and re-runs the entry's action; `window.dmapperDev.jump(n)` does the same from the console.
+
 ## 1.5.1
 - Replaced the cycling **Privacy** button with a direct P0/P1/P2 dropdown.
 - Prevents sensitive names and values from being briefly exposed when moving from P2 back to P1.

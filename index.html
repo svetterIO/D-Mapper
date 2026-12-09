@@ -4,9 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>D-MAPPER v1.5.1 | Bidirectional Data Mapping</title>
+<title>D-MAPPER v1.6.0 | Bidirectional Data Mapping</title>
 <meta name="application-name" content="D-MAPPER">
-<meta name="application-version" content="1.5.1">
+<meta name="application-version" content="1.6.0">
 <meta name="description" content="D-MAPPER is a local, browser-based tool for bidirectional data mapping using configurable default rules and selectable rule sets.">
 <meta name="theme-color" content="#0d1117">
 <meta name="color-scheme" content="dark">
@@ -282,6 +282,78 @@ label{
 }
 
 .global-toggle .toggle-state{ color:var(--muted); }
+#historyToggleState{ color:var(--muted); }
+body.history-on #historyToggleState{ color:var(--green); }
+
+.history-bar{
+    display:flex;
+    justify-content:flex-end;
+    gap:6px;
+    margin-bottom:8px;
+}
+
+.history-bar[hidden]{ display:none; }
+
+.dev-panel{
+    position:fixed;
+    right:12px;
+    bottom:12px;
+    z-index:900;
+    width:min(560px, calc(100vw - 24px));
+    max-height:50vh;
+    display:flex;
+    flex-direction:column;
+    background:#0d1117;
+    border:1px solid #ff9f1a;
+    border-radius:10px;
+    box-shadow:0 6px 24px rgba(0,0,0,.6);
+    font:12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color:#e6edf3;
+}
+
+.dev-panel-header{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:6px 8px;
+    border-bottom:1px solid var(--border);
+}
+
+.dev-panel-header strong{ color:#ff9f1a; margin-right:auto; }
+.dev-panel-header button{ padding:3px 8px; font-size:11px; }
+.dev-panel-state{ padding:6px 8px; color:var(--muted); border-bottom:1px solid var(--border); }
+.dev-panel-body{ overflow:auto; padding:4px 0; }
+.dev-panel.collapsed .dev-panel-state,
+.dev-panel.collapsed .dev-panel-body{ display:none; }
+
+.dev-entry{
+    display:grid;
+    grid-template-columns:34px 52px 1fr auto;
+    gap:6px;
+    padding:3px 8px;
+    border-bottom:1px solid #161b22;
+}
+
+.dev-entry.undone .dev-pane,
+.dev-entry.undone .dev-text{ opacity:.45; }
+.dev-entry button{ align-self:start; padding:2px 7px; font-size:11px; }
+.dev-entry .dev-pane{ color:var(--green); }
+.dev-entry .dev-before{ color:#ff7b72; }
+.dev-entry .dev-after{ color:#7ee787; }
+.dev-entry .dev-text{ word-break:break-all; white-space:pre-wrap; }
+
+.dev-pointer{
+    padding:2px 8px;
+    color:#ff9f1a;
+    border-bottom:1px dashed #ff9f1a;
+    font-weight:600;
+}
+
+.history-bar button{
+    min-width:40px;
+    font-size:16px;
+    line-height:1;
+}
 #rulesToggleState{ color:var(--green); }
 body.rules-disabled #rulesToggleState{ color:var(--danger); }
 .privacy-mode-control{
@@ -538,12 +610,83 @@ body.modal-open{ overflow:hidden; }
     min-width:0;
 }
 
-.section-title{
+.section-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
     margin-bottom:8px;
+}
+
+.section-title{
     color:var(--green);
     font-weight:600;
     font-size:13px;
 }
+
+.pane-warning{
+    margin-left:8px;
+    color:#ff6b6b;
+    font-weight:500;
+}
+
+textarea.pane-mismatch,
+textarea.pane-mismatch:focus{
+    border-color:#ff4d4f;
+    box-shadow:0 0 0 2px rgba(255,77,79,.45);
+}
+
+.pane-box{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+}
+
+.pane-icons{
+    position:absolute;
+    top:8px;
+    right:22px;
+    z-index:2;
+    display:flex;
+    gap:2px;
+}
+
+.pane-icon{
+    width:28px;
+    height:28px;
+    padding:0;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background:transparent;
+    border:1px solid transparent;
+    color:var(--muted);
+    border-radius:7px;
+}
+
+.pane-icon svg{
+    width:16px;
+    height:16px;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:1.6;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+}
+
+.pane-icon:hover:not(:disabled){
+    color:var(--text);
+    background:#21262d;
+    box-shadow:none;
+}
+
+.pane-icon[aria-pressed="true"]{
+    color:var(--green);
+    border-color:rgba(0,255,136,.45);
+}
+
+.pane-icon.copied{ color:var(--green); }
+.pane-box textarea{ padding-right:74px; }
 
 textarea{
     width:100%;
@@ -626,6 +769,13 @@ input[type=password]{ min-width:100%; }
                 <span class="toggle-state" id="rulesToggleState">ON</span>
             </label>
 
+            <label class="global-toggle" title="Keep one undo/redo history of everything you type or paste into the REAL and SANITIZED boxes, in the order it happened. Off by default. The history exists only in this browser window and is lost when it is closed or reloaded.">
+                <input id="historyEnabled" type="checkbox" onchange="setHistoryEnabled(this.checked)">
+                <span class="switch-track"></span>
+                <span>History</span>
+                <span class="toggle-state" id="historyToggleState">OFF</span>
+            </label>
+
             <label
                 class="privacy-mode-control"
                 title="Choose a privacy level directly. P1 masks rule-set names; P2 also masks left-side Real Value entries."
@@ -638,13 +788,8 @@ input[type=password]{ min-width:100%; }
                 </select>
             </label>
 
-            <select id="direction" onchange="processText()" title="Mapping direction">
-                <option value="forward">Real → Sanitized</option>
-                <option value="reverse">Sanitized → Real</option>
-            </select>
-
-            <button onclick="toggleRegexAll(true)">Regex ALL ON</button>
-            <button onclick="toggleRegexAll(false)">Regex ALL OFF</button>
+            <button onclick="toggleRegexAll(true)" title="Turn regex on for all rules. Regex rules only apply Real → Sanitized; they are skipped when mapping Sanitized → Real because the sanitized text does not tell which original value it replaced.">Regex ALL ON</button>
+            <button onclick="toggleRegexAll(false)" title="Turn regex off for all rules. Regex rules only apply Real → Sanitized; they are skipped when mapping Sanitized → Real.">Regex ALL OFF</button>
             <button
                 onclick="exportAllRulesBackup()"
                 title="Download a complete backup containing Default Rules, all rule sets, original rule-set names, and original mapping values"
@@ -706,15 +851,44 @@ input[type=password]{ min-width:100%; }
         </div>
     </div>
 
+    <div class="history-bar" id="historyBar" hidden>
+        <button type="button" id="undoButton" onclick="undoHistory()" aria-label="Undo" title="Undo the last change (Ctrl+Z)">↶</button>
+        <button type="button" id="redoButton" onclick="redoHistory()" aria-label="Redo" title="Redo the undone change (Ctrl+Y or Ctrl+Shift+Z)">↷</button>
+    </div>
+
     <div class="editor">
         <div class="section">
-            <div class="section-title">INPUT</div>
-            <textarea id="source" placeholder="Paste original or sanitized text here..."></textarea>
+            <div class="section-header">
+                <div class="section-title">REAL<span class="pane-warning" id="realWarning" hidden>⚠ Looks like sanitized data – please check</span></div>
+            </div>
+            <div class="pane-box">
+                <div class="pane-icons">
+                    <button type="button" class="pane-icon" aria-pressed="true" onclick="toggleWrap('source', this)" aria-label="Toggle line wrap" title="Line wrap: on (click to turn off)">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h8M7 5l3 3-3 3M13.5 3v10"/></svg>
+                    </button>
+                    <button type="button" class="pane-icon" onclick="copyPane('source', this)" aria-label="Copy all REAL text" title="Copy all REAL text to the clipboard">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="2"/><path d="M10.5 3.5v-.5a1.5 1.5 0 0 0-1.5-1.5H3.5A1.5 1.5 0 0 0 2 3v5.5A1.5 1.5 0 0 0 3.5 10H4"/></svg>
+                    </button>
+                </div>
+                <textarea id="source" placeholder="Paste real data here... (it is sanitized on the right)"></textarea>
+            </div>
         </div>
 
         <div class="section">
-            <div class="section-title">OUTPUT</div>
-            <textarea id="result" readonly placeholder="Converted text appears here..."></textarea>
+            <div class="section-header">
+                <div class="section-title">SANITIZED<span class="pane-warning" id="sanitizedWarning" hidden>⚠ Looks like real data – please check</span></div>
+            </div>
+            <div class="pane-box">
+                <div class="pane-icons">
+                    <button type="button" class="pane-icon" aria-pressed="true" onclick="toggleWrap('result', this)" aria-label="Toggle line wrap" title="Line wrap: on (click to turn off)">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h8M7 5l3 3-3 3M13.5 3v10"/></svg>
+                    </button>
+                    <button type="button" class="pane-icon" onclick="copyPane('result', this)" aria-label="Copy all SANITIZED text" title="Copy all SANITIZED text to the clipboard">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="2"/><path d="M10.5 3.5v-.5a1.5 1.5 0 0 0-1.5-1.5H3.5A1.5 1.5 0 0 0 2 3v5.5A1.5 1.5 0 0 0 3.5 10H4"/></svg>
+                    </button>
+                </div>
+                <textarea id="result" placeholder="Paste sanitized data here... (it is mapped back to real on the left)"></textarea>
+            </div>
         </div>
     </div>
 </div>
@@ -752,13 +926,15 @@ D-MAPPER release history (Semantic Versioning)
 1.4.2  Refined Privacy 2 to use the browser's native password-field masking while keeping Real Value fields editable.
 1.5.0  Added full configuration backup download and restore for Default Rules and all rule sets.
 1.5.1  Replaced the cycling Privacy control with direct P0/P1/P2 selection to avoid exposing data when stepping down from P2.
+1.6.0  Replaced the direction dropdown with two editable panes: REAL (left) and SANITIZED (right).
+       Editing either pane converts into the other one.
 
 SemVer policy for future releases:
 MAJOR = incompatible/breaking behavior or stored-data changes that cannot migrate.
 MINOR = backward-compatible features or significant user-facing enhancements.
 PATCH = backward-compatible fixes and maintenance changes.
 */
-const APP_VERSION = "1.5.1";
+const APP_VERSION = "1.6.0";
 const STATE_SCHEMA_VERSION = 1;
 const RULE_FILE_FORMAT_VERSION = 1;
 const BACKUP_FILE_FORMAT_VERSION = 1;
@@ -991,6 +1167,12 @@ function applyRuleList(text, rules, forward){
             return;
         }
 
+        /* Regex rules only work Real -> Sanitized; a pattern cannot be reversed
+           because the original text it matched is unknown. */
+        if(!forward && rule.regex){
+            return;
+        }
+
         const search = forward ? rule.left : rule.right;
         const replace = forward ? rule.right : rule.left;
 
@@ -1057,10 +1239,320 @@ function handleModalBackdropClick(event){
     }
 }
 
+function toggleWrap(id, button){
+    const on = button.getAttribute("aria-pressed") !== "true";
+    button.setAttribute("aria-pressed", String(on));
+    button.title = on ? "Line wrap: on (click to turn off)" : "Line wrap: off (click to turn on)";
+    document.getElementById(id).wrap = on ? "soft" : "off";
+}
+
+function copyPane(id, button){
+    const box = document.getElementById(id);
+    const done = () => {
+        button.classList.add("copied");
+        setTimeout(() => button.classList.remove("copied"), 1200);
+    };
+    const fallback = () => {
+        box.select();
+        document.execCommand("copy");
+        done();
+    };
+
+    if(navigator.clipboard && window.isSecureContext){
+        navigator.clipboard.writeText(box.value).then(done).catch(fallback);
+    }else{
+        fallback();
+    }
+}
+
+/* Undo/redo history. Optional (off by default) and kept only in memory, so every
+   browser window has its own history and it disappears when the window closes.
+   One chronological stack for the whole page: each input event (keystroke or paste)
+   in the REAL or SANITIZED box is one entry holding that box's value before and
+   after. Undo/redo restores the box the entry belongs to; the other box is then
+   re-derived from it by the rules. */
+const HISTORY_LIMIT = 1000;
+let historyEnabled = false;
+let historyStack = [];
+let historyIndex = 0; /* number of entries currently applied */
+const lastPaneValues = { source:"", result:"" };
+
+function setHistoryEnabled(value){
+    historyEnabled = !!value;
+    historyStack = [];
+    historyIndex = 0;
+    lastPaneValues.source = document.getElementById("source").value;
+    lastPaneValues.result = document.getElementById("result").value;
+    document.getElementById("historyEnabled").checked = historyEnabled;
+    document.getElementById("historyToggleState").textContent = historyEnabled ? "ON" : "OFF";
+    document.body.classList.toggle("history-on", historyEnabled);
+    document.getElementById("historyBar").hidden = !historyEnabled;
+    updateHistoryButtons();
+}
+
+/* Call from an input handler BEFORE processText(), while lastPaneValues still
+   holds the value the box had before this edit. */
+function recordHistory(id){
+    if(!historyEnabled){
+        return;
+    }
+    const before = lastPaneValues[id];
+    const after = document.getElementById(id).value;
+    if(before === after){
+        return;
+    }
+    historyStack.length = historyIndex;
+    historyStack.push({ id, before, after });
+    if(historyStack.length > HISTORY_LIMIT){
+        historyStack.shift();
+    }
+    historyIndex = historyStack.length;
+    updateHistoryButtons();
+}
+
+function applyHistoryValue(id, value){
+    const box = document.getElementById(id);
+    box.value = value;
+    activePane = id === "source" ? "real" : "sanitized";
+    processText();
+    box.focus();
+}
+
+function undoHistory(){
+    if(!historyEnabled || historyIndex === 0){
+        return;
+    }
+    historyIndex--;
+    const entry = historyStack[historyIndex];
+    applyHistoryValue(entry.id, entry.before);
+}
+
+function redoHistory(){
+    if(!historyEnabled || historyIndex >= historyStack.length){
+        return;
+    }
+    const entry = historyStack[historyIndex];
+    historyIndex++;
+    applyHistoryValue(entry.id, entry.after);
+}
+
+function updateHistoryButtons(){
+    document.getElementById("undoButton").disabled = !historyEnabled || historyIndex === 0;
+    document.getElementById("redoButton").disabled = !historyEnabled || historyIndex >= historyStack.length;
+    renderDevPanel();
+}
+
+/* Developer tooling: enabled by opening the page with ?dev=1. Shows the live
+   history stack, the current position and the tracked pane values. It displays
+   the actual text of the boxes, so it is never shown unless requested via URL. */
+const DEV_MODE = new URLSearchParams(window.location.search).get("dev") === "1";
+let devPanelCollapsed = false;
+
+/* Jump to a stack position: `position` is the number of entries that should be
+   applied afterwards (0 = before the first entry, n = entry #n applied). The
+   box the target entry belongs to is set to its value at that point and the other
+   box is re-derived by the rules, exactly like undo/redo. Jumping to the entry
+   that is already current simply re-applies its action. */
+function jumpToHistory(position){
+    if(!historyEnabled || historyStack.length === 0){
+        return;
+    }
+    const target = Math.max(0, Math.min(historyStack.length, position));
+    historyIndex = target;
+    if(target === 0){
+        applyHistoryValue(historyStack[0].id, historyStack[0].before);
+    }else{
+        const entry = historyStack[target - 1];
+        applyHistoryValue(entry.id, entry.after);
+    }
+}
+
+function devSnapshot(){
+    return {
+        historyEnabled,
+        historyIndex,
+        stackLength:historyStack.length,
+        activePane,
+        lastPaneValues:{ ...lastPaneValues },
+        stack:historyStack.map((entry, i) => ({ n:i + 1, applied:i < historyIndex, ...entry }))
+    };
+}
+
+function devPreview(text){
+    const flat = JSON.stringify(text);
+    return flat.length > 160 ? flat.slice(0, 157) + "…\"" : flat;
+}
+
+function renderDevPanel(){
+    if(!DEV_MODE){
+        return;
+    }
+
+    let panel = document.getElementById("devPanel");
+    if(!panel){
+        panel = document.createElement("div");
+        panel.id = "devPanel";
+        panel.className = "dev-panel";
+        panel.innerHTML = `
+            <div class="dev-panel-header">
+                <strong>DEV · History stack</strong>
+                <button type="button" id="devCopy" title="Copy the full stack as JSON">Copy JSON</button>
+                <button type="button" id="devLog" title="Print the stack to the browser console">Console</button>
+                <button type="button" id="devToggle" title="Collapse or expand this panel">–</button>
+            </div>
+            <div class="dev-panel-state" id="devState"></div>
+            <div class="dev-panel-body" id="devBody"></div>`;
+        document.body.appendChild(panel);
+
+        panel.querySelector("#devCopy").onclick = event => {
+            const button = event.currentTarget;
+            navigator.clipboard?.writeText(JSON.stringify(devSnapshot(), null, 2)).then(() => {
+                button.textContent = "Copied!";
+                setTimeout(() => { button.textContent = "Copy JSON"; }, 1200);
+            });
+        };
+        panel.querySelector("#devLog").onclick = () => {
+            console.log("[D-MAPPER dev] history", devSnapshot());
+        };
+        panel.querySelector("#devBody").onclick = event => {
+            const button = event.target.closest("[data-dev-jump]");
+            if(button){
+                jumpToHistory(Number(button.dataset.devJump));
+            }
+        };
+        panel.querySelector("#devToggle").onclick = event => {
+            devPanelCollapsed = !devPanelCollapsed;
+            panel.classList.toggle("collapsed", devPanelCollapsed);
+            event.currentTarget.textContent = devPanelCollapsed ? "+" : "–";
+        };
+    }
+
+    document.getElementById("devState").innerHTML = historyEnabled
+        ? `history=ON · applied=${historyIndex}/${historyStack.length} · activePane=${escapeHtml(activePane)} · undo=${historyIndex > 0 ? "yes" : "no"} · redo=${historyIndex < historyStack.length ? "yes" : "no"}`
+        : "history=OFF – switch on the History toggle to record entries";
+
+    const rows = [];
+    for(let i = historyStack.length - 1; i >= 0; i--){
+        const entry = historyStack[i];
+        if(i === historyIndex - 1){
+            rows.push(`<div class="dev-pointer">▼ current position (undo reverts #${i + 1})</div>`);
+        }
+        rows.push(`
+            <div class="dev-entry ${i < historyIndex ? "" : "undone"}">
+                <span>#${i + 1}</span>
+                <span class="dev-pane">${entry.id === "source" ? "REAL" : "SANIT"}</span>
+                <span class="dev-text">
+                    <span class="dev-before">− ${escapeHtml(devPreview(entry.before))}</span><br>
+                    <span class="dev-after">+ ${escapeHtml(devPreview(entry.after))}</span>
+                </span>
+                <button type="button" data-dev-jump="${i + 1}" title="Jump here: apply entries up to and including #${i + 1} and re-run its action">Jump</button>
+            </div>`);
+    }
+    if(historyIndex === 0 && historyStack.length > 0){
+        rows.push(`<div class="dev-pointer">▼ current position (nothing left to undo)</div>`);
+    }
+    if(historyStack.length > 0){
+        rows.push(`
+            <div class="dev-entry">
+                <span></span>
+                <span></span>
+                <span class="dev-text">Start (before #1)</span>
+                <button type="button" data-dev-jump="0" title="Jump to the state before the first entry">Jump</button>
+            </div>`);
+    }
+    document.getElementById("devBody").innerHTML = rows.join("") || `<div class="dev-entry"><span></span><span></span><span>(stack is empty)</span></div>`;
+
+    window.dmapperDev = { snapshot:devSnapshot, jump:jumpToHistory };
+}
+
+function handleHistoryKeydown(event){
+    if(!historyEnabled || !(event.ctrlKey || event.metaKey) || event.altKey){
+        return;
+    }
+
+    /* Leave normal text editing alone in every field except the two data boxes. */
+    const target = event.target;
+    const isField = target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
+    if(isField && target.id !== "source" && target.id !== "result"){
+        return;
+    }
+
+    const key = event.key.toLowerCase();
+    if(key === "z" && !event.shiftKey){
+        event.preventDefault();
+        undoHistory();
+    }else if(key === "y" || (key === "z" && event.shiftKey)){
+        event.preventDefault();
+        redoHistory();
+    }
+}
+
+function buildRuleMatcher(rule, value, useRegex, global){
+    const flags = (rule.caseSensitive ? "" : "i") + (global ? "g" : "");
+    try{
+        return new RegExp(useRegex ? value : escapeRegex(value), flags);
+    }catch(error){
+        return null;
+    }
+}
+
+/* Checks the text the user entered. side "real": does it contain sanitized values?
+   side "sanitized": does it contain real values? Values of the pane's own kind are
+   removed first so that e.g. real "john" inside sanitized "john-1" is not flagged. */
+function containsOtherSideData(text, side){
+    if(!state.rulesEnabled || !text){
+        return false;
+    }
+
+    const selected = getSelectedSet();
+    const rules = [...state.defaultRules, ...(selected ? selected.rules : [])].filter(rule => rule.enabled);
+    const own = side === "real" ? "left" : "right";
+    const other = side === "real" ? "right" : "left";
+    /* A regex rule's right side is a replacement template, not matchable text. */
+    const usable = (rule, key) => rule[key] && !(key === "right" && rule.regex);
+    let remaining = text;
+
+    rules.forEach(rule => {
+        if(!usable(rule, own)){
+            return;
+        }
+        const matcher = buildRuleMatcher(rule, rule[own], rule.regex && own === "left", true);
+        if(matcher){
+            remaining = remaining.replace(matcher, "\u0000");
+        }
+    });
+
+    return rules.some(rule => {
+        if(!usable(rule, other)){
+            return false;
+        }
+        const matcher = buildRuleMatcher(rule, rule[other], rule.regex && other === "left", false);
+        return !!matcher && matcher.test(remaining);
+    });
+}
+
+function updatePaneWarnings(){
+    const realBox = document.getElementById("source");
+    const sanitizedBox = document.getElementById("result");
+    const realWrong = activePane === "real" && containsOtherSideData(realBox.value, "real");
+    const sanitizedWrong = activePane === "sanitized" && containsOtherSideData(sanitizedBox.value, "sanitized");
+
+    realBox.classList.toggle("pane-mismatch", realWrong);
+    sanitizedBox.classList.toggle("pane-mismatch", sanitizedWrong);
+    document.getElementById("realWarning").hidden = !realWrong;
+    document.getElementById("sanitizedWarning").hidden = !sanitizedWrong;
+}
+
+/* Which pane the user edited last: "real" (left) or "sanitized" (right).
+   The opposite pane is always derived from it, also when rules change. */
+let activePane = "real";
+
 function processText(){
-    let text = document.getElementById("source").value;
+    const realBox = document.getElementById("source");
+    const sanitizedBox = document.getElementById("result");
+    const forward = activePane === "real";
+    let text = (forward ? realBox : sanitizedBox).value;
     let matches = 0;
-    const forward = document.getElementById("direction").value === "forward";
     const selected = getSelectedSet();
     const selectedRules = selected ? selected.rules : [];
 
@@ -1078,7 +1570,11 @@ function processText(){
         });
     }
 
-    document.getElementById("result").value = text;
+    (forward ? sanitizedBox : realBox).value = text;
+    updatePaneWarnings();
+    lastPaneValues.source = realBox.value;
+    lastPaneValues.result = sanitizedBox.value;
+    updateHistoryButtons();
 
     const defaultActive = state.defaultRules.filter(rule => rule.enabled).length;
     const selectedActive = selectedRules.filter(rule => rule.enabled).length;
@@ -1309,7 +1805,7 @@ function renderRuleList(containerId, rules, scope){
 
             <input class="rule-right" type="text" placeholder="Sanitized Value" value="${escapeHtml(rule.right)}">
 
-            <label title="Use Regular Expression">
+            <label title="Use Regular Expression (Real → Sanitized only). Regex rules are skipped when mapping Sanitized → Real, because the sanitized text does not tell which original value it replaced.">
                 Regex
                 <input class="rule-regex" type="checkbox" ${rule.regex ? "checked" : ""}>
             </label>
@@ -1615,7 +2111,17 @@ function renderWorkspace(){
     processText();
 }
 
-document.getElementById("source").addEventListener("input", processText);
+document.getElementById("source").addEventListener("input", () => {
+    activePane = "real";
+    recordHistory("source");
+    processText();
+});
+document.getElementById("result").addEventListener("input", () => {
+    activePane = "sanitized";
+    recordHistory("result");
+    processText();
+});
+document.addEventListener("keydown", handleHistoryKeydown);
 document.getElementById("selectedSetName").addEventListener("input", event => {
     renameSelectedRuleSet(event.target.value, false);
 });
